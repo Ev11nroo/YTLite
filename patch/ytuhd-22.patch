@@ -1,0 +1,43 @@
+From 4c9ffdc152fb8989f8d409b90841968c8d23a52a Mon Sep 17 00:00:00 2001
+From: Cyprien <89699299+SpiderSnakes@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 05:05:29 +0400
+Subject: [PATCH] Stop forcing server-driven ABR off
+
+Forcing iosPlayerClientSharedConfigDisableServerDrivenAbr to YES leaves the
+player with no selectable formats on recent YouTube versions: every video
+fails with "Something went wrong" as soon as VP9/AV1 or "Disables HDR" is
+on (#19). PoomSmart/YTUHD keeps it behind an opt-in "Disable server ABR"
+switch, off by default, for old YouTube versions only.
+---
+ Filter.x | 3 ++-
+ Tweak.xm | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/Filter.x b/Filter.x
+index 64bab67..e284f91 100644
+--- a/Filter.x
++++ b/Filter.x
+@@ -18,7 +18,8 @@ NSArray <MLFormat *> *filteredAlot(NSArray <MLFormat *> *sth) {
+ }
+ 
+ %hook YTHotConfig
+-- (BOOL)iosPlayerClientSharedConfigDisableServerDrivenAbr { return YES; }
++// Server-driven ABR is left on: forcing iosPlayerClientSharedConfigDisableServerDrivenAbr to YES leaves the player
++// with no selectable formats on recent YouTube versions ("Something went wrong", tested on 21.47.6).
+ - (BOOL)iosPlayerClientSharedConfigPostponeCabrPreferredFormatFiltering { return YES; }
+ %end
+ 
+diff --git a/Tweak.xm b/Tweak.xm
+index 7c592e3..ccb470e 100644
+--- a/Tweak.xm
++++ b/Tweak.xm
+@@ -142,7 +142,8 @@ static void hookFormatsBase(YTIHamplayerConfig *config) {
+ %end
+ 
+ %hook YTHotConfig
+-- (BOOL)iosPlayerClientSharedConfigDisableServerDrivenAbr { return YES; }
++// Server-driven ABR is left on: forcing iosPlayerClientSharedConfigDisableServerDrivenAbr to YES leaves the player
++// with no selectable formats on recent YouTube versions ("Something went wrong", tested on 21.47.6).
+ - (BOOL)iosPlayerClientSharedConfigPostponeCabrPreferredFormatFiltering { return YES; }
+ - (BOOL)iosPlayerClientSharedConfigHamplayerPrepareVideoDecoderForAvsbdl { return YES; }
+ - (BOOL)iosPlayerClientSharedConfigHamplayerAlwaysEnqueueDecodedSampleBuffersToAvsbdl { return YES; }
